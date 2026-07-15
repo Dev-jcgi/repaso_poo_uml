@@ -1,0 +1,63 @@
+name: Build and Deploy POO Roadmap
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Compile Java example
+        run: |
+          mkdir -p site/flota-java/out
+          find flota-java/src -name '*.java' | sort > sources.txt
+          javac -d site/flota-java/out @sources.txt
+
+      - name: Prepare GitHub Pages site
+        run: |
+          mkdir -p site
+          cp index.html site/index.html
+          cp roadmap-poo-flota.html site/roadmap-poo-flota.html
+          cp .nojekyll site/.nojekyll
+          mkdir -p site/flota-java
+          cp flota-java/README.txt site/flota-java/README.txt
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

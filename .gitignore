@@ -1,0 +1,14 @@
+# Java build artifacts
+**/out/
+**/*.class
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# GitHub Pages staging output
+site/
